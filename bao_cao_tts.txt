@@ -1,0 +1,124 @@
+BÁO CÁO TỔNG QUAN NGHIÊN CỨU TEXT-TO-SPEECH (TTS)
+
+1.  Giới thiệu Bài báo cáo này trình bày tổng quan về lĩnh vực
+    Text-to-Speech (TTS), bao gồm tình hình nghiên cứu, ba hướng tiếp
+    cận chính (Level 1–3), ưu và nhược điểm từng hướng, các pipeline tối
+    ưu hóa trong nghiên cứu hiện tại, cũng như khía cạnh đạo đức liên
+    quan đến nhận diện và watermarking trong TTS.
+
+2.  Tổng quan về TTS Text-to-Speech là bài toán chuyển đổi văn bản thành
+    giọng nói tổng hợp. Phát triển của TTS trải qua ba giai đoạn chính:
+
+Level 1: Dựa trên luật (rule-based) hoặc ghép nối (concatenative), chạy
+nhanh, đa ngôn ngữ nhưng độ tự nhiên thấp. Level 2: Neural TTS
+(Tacotron2, FastSpeech, VITS), cho giọng tự nhiên, cần dữ liệu nhiều và
+tài nguyên tính toán lớn. Level 3: Zero-shot và few-shot TTS, dựa trên
+mô hình codec và language model (VALL-E, YourTTS), tái tạo giọng từ vài
+giây âm thanh nhưng rất tốn tài nguyên.
+
+Các mục tiêu nghiên cứu chung bao gồm: tốc độ cao, ít tài nguyên, chất
+lượng tự nhiên, hỗ trợ đa ngôn ngữ, biểu cảm và giảm công sức người
+dùng.
+
+3.  Hướng tiếp cận Level 1 3.1 Đặc điểm
+
+-   Dựa vào luật ngôn ngữ và bộ đơn vị âm thanh.
+-   Không yêu cầu dữ liệu lớn.
+-   Chạy nhanh, phù hợp hệ thống nhúng.
+
+3.2 Ưu điểm - Nhẹ, tốc độ cao. - Dễ triển khai đa ngôn ngữ khi có bộ quy
+tắc. - Độ ổn định cao.
+
+3.3 Nhược điểm - Chất lượng giọng thiếu tự nhiên. - Khó thêm cảm xúc
+hoặc kiểm soát cao về âm sắc.
+
+3.4 Ứng dụng phù hợp - Loa thông báo công cộng. - IVR, hệ thống đơn
+giản.
+
+3.5 Pipeline giảm nhược điểm - Kết hợp neural vocoder nhẹ để tăng tự
+nhiên mà vẫn giữ tốc độ.
+
+4.  Hướng tiếp cận Level 2 – Neural TTS 4.1 Đặc điểm
+
+-   Gồm acoustic model (Tacotron2, FastSpeech2) và vocoder (WaveNet,
+    HiFi-GAN).
+-   Đạt mức độ tự nhiên cao.
+
+4.2 Ưu điểm - Chất lượng giọng gần giống người thật. - Kiểm soát prosody
+tốt hơn. - Cho phép fine-tune cho từng người dùng.
+
+4.3 Nhược điểm - Cần nhiều dữ liệu. - Một số mô hình autoregressive
+chậm. - Khó mở rộng đa ngôn ngữ khi dữ liệu hạn chế.
+
+4.4 Ứng dụng phù hợp - Trợ lý ảo, audiobook, hệ thống TTS cần độ tự
+nhiên cao.
+
+4.5 Chiến lược tối ưu - Non-autoregressive (FastSpeech) để tăng tốc
+độ. - End-to-end (VITS) để giảm mismatch giữa các module. -
+Multi-speaker pretraining giúp giảm công sức tinh chỉnh. - Universal
+vocoder giảm nhu cầu train vocoder mới.
+
+5.  Hướng tiếp cận Level 3 – Few-shot và Zero-shot TTS 5.1 Đặc điểm
+
+-   Dựa trên mô hình codec (EnCodec) và language model.
+-   Có thể tạo giọng từ 1–3 giây sample.
+
+5.2 Ưu điểm - Không cần fine-tune dài. - Giọng rất tự nhiên và giống
+người thật. - Hỗ trợ cross-lingual tốt.
+
+5.3 Nhược điểm - Rất tốn tài nguyên (huấn luyện và suy luận). - Yêu cầu
+tập dữ liệu khổng lồ. - Khó kiểm soát cảm xúc trong một số tình huống. -
+Rủi ro đạo đức cao (deepfake).
+
+5.4 Ứng dụng phù hợp - Voice cloning cá nhân. - Các dịch vụ sáng tạo nội
+dung.
+
+5.5 Pipeline giảm nhược điểm - Phân cấp token (coarse-fine) để giảm thời
+gian sinh. - Distillation tạo phiên bản nhẹ. - Cải thiện alignment (như
+VALL-E R). - Chuẩn hóa speaker embedding.
+
+6.  So sánh tổng quan ba cấp độ
+
+-   Tốc độ: Level 1 > FastSpeech (L2) > VITS (L2) > Level 3.
+-   Tự nhiên: Level 1 < Level 2 < Level 3.
+-   Dữ liệu cần cho cá nhân hóa: Level 1 hầu như không cần, Level 2 cần
+    nhiều giờ, Level 3 cần vài giây.
+-   Đa ngôn ngữ: tốt nhất ở Level 3 khi có pretraining lớn.
+
+7.  Pipeline nghiên cứu tổng hợp để tối ưu hóa 7.1 Với Level 1
+
+-   Thêm vocoder nhẹ.
+-   Kết hợp mô hình thống kê cho prosody.
+
+7.2 Với Level 2 - End-to-end VITS. - FastSpeech2 cho tốc độ cao. -
+Pretraining trên multi-speaker corpora.
+
+7.3 Với Level 3 - LM lớn + distillation nhỏ cho inference. - Data
+scaling để tăng robustness. - Tối ưu alignment và kiểm soát prosody bằng
+embedding.
+
+8.  Đạo đức nghiên cứu và watermarking 8.1 Rủi ro
+
+-   Impersonation (mạo danh).
+-   Deepfake giọng nói.
+-   Lừa đảo tài chính hoặc truyền thông.
+
+8.2 Các hướng giải pháp - Watermarking chủ động: thêm tín hiệu ẩn vào
+audio sinh ra. - Phát hiện giả mạo: mô hình anti-spoofing. - Kết hợp
+watermark + detector + chính sách kiểm soát API.
+
+8.3 Giới hạn - Một số watermark dễ bị loại bỏ bằng lọc âm hoặc nén
+lại. - Thiếu chuẩn chung cho watermarking audio.
+
+9.  Kết luận TTS là lĩnh vực phát triển mạnh, đặc biệt ở Level 2 và
+    Level 3 với các mô hình học sâu. Mỗi hướng đều có ưu nhược điểm rõ
+    ràng, và các nghiên cứu tập trung vào tối ưu hóa chất lượng, tốc độ,
+    tính đa ngôn ngữ và an toàn. Việc hiểu và lựa chọn pipeline phù hợp
+    là quan trọng cho từng ứng dụng cụ thể.
+
+
+10. Tài liệu 
+https://www.emergentmind.com/papers/2312.11563
+https://www.researchgate.net/publication/388058756_Neural_Codec_Language_Models_are_Zero-Shot_Text_to_Speech_Synthesizers
+https://aclanthology.org/2025.acl-short.81/?utm_source=chatgpt.com
+Chatgpt
